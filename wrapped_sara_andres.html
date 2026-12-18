@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Sara • De Andrés ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS (se carga automáticamente si hay internet; si no, actúa el mapa SVG integrado) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #F3E6DE;
+      --bg-card: #FAF2ED;
+      --bg-elevated: #EAD8CE;
+      --wine: #991B32;
+      --wine-dark: #781225;
+      --wine-soft: rgba(153, 27, 50, 0.12);
+      --ink: #2C1D1B;
+      --ink-soft: #6B534E;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: #1C1413;
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ================= SCREEN 1 & 2: INTRO + HEART UNLOCK ================= */
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 25%, #FAF1EB 0%, var(--bg) 75%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 28px;
+      text-align: center;
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .intro-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .intro-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .intro-step.hidden {
+      display: none;
+    }
+
+    .kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .intro-title {
+      font-family: var(--serif);
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .intro-from {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+
+    .intro-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 310px;
+      margin-bottom: 34px;
+    }
+
+    .divider-line {
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(153, 27, 50, 0.25), transparent);
+      margin-bottom: 24px;
+    }
+
+    .tap-hint {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-bottom: 22px;
+    }
+
+    .heart-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 12px;
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .heart-btn:active {
+      transform: scale(0.88);
+    }
+
+    .heart-svg {
+      width: 112px;
+      height: 104px;
+      overflow: visible;
+      filter: drop-shadow(0 10px 22px rgba(153, 27, 50, 0.18));
+    }
+
+    .heart-progress-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .h-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(153, 27, 50, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .h-dot.filled {
+      background: var(--wine);
+      transform: scale(1.25);
+    }
+
+    /* ================= MAIN WRAPPED CONTENT ================= */
+    .wrapped-content {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      padding-bottom: 64px;
+    }
+
+    .wrapped-content.visible {
+      opacity: 1;
+    }
+
+    /* HERO PHOTO */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      height: 74dvh;
+      min-height: 490px;
+      max-height: 620px;
+      overflow: hidden;
+      background: #2C1D1B;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-fallback {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #4A1C24 0%, #241315 55%, #160D0E 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      text-align: center;
+      color: rgba(250, 242, 237, 0.78);
+    }
+
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(20, 12, 12, 0.12) 0%,
+        rgba(20, 12, 12, 0.05) 45%,
+        rgba(24, 14, 14, 0.82) 84%,
+        rgba(24, 14, 14, 0.96) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      padding: 32px 24px 36px;
+      color: #FAF2ED;
+    }
+
+    .hero-kicker {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .hero-name {
+      font-family: var(--serif);
+      font-size: 54px;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .hero-couple {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 20px;
+      opacity: 0.95;
+      margin-bottom: 10px;
+    }
+
+    .hero-date {
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    /* SECTIONS COMMON */
+    .section {
+      padding: 44px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .section-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .section-heading {
+      font-family: var(--serif);
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      max-width: 320px;
+      margin: 0 auto 24px;
+    }
+
+    /* VINYL DISC + SPOTIFY */
+    .vinyl-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .vinyl-disc {
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, var(--wine) 0 22px, #1D1717 23px 26px, #2B2221 27px 46px, #191313 47px 49px, #2E2423 50px 79px);
+      box-shadow: 0 16px 34px rgba(44, 29, 27, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 14px;
+      animation: spinDisc 11s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.playing {
+      animation-play-state: running;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-center-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--wine);
+      border: 2px solid #FAF2ED;
+      color: #FAF2ED;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .vinyl-label {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .spotify-card {
+      background: #26311D;
+      color: #F8FAFC;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      box-shadow: 0 14px 28px rgba(38, 49, 29, 0.22);
+      text-decoration: none;
+    }
+
+    .spotify-cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1DB954, #0F3D1E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .spotify-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .spotify-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .spotify-song {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotify-artist {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .spotify-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: #A7F3D0;
+      font-weight: 600;
+    }
+
+    .spotify-play {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: #191414;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* PHOTO CAROUSEL */
+    .carousel-wrap {
+      position: relative;
+      margin: 0 -24px;
+      padding: 0 24px;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 8px;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .photo-slide {
+      flex: 0 0 84%;
+      height: 370px;
+      border-radius: 22px;
+      overflow: hidden;
+      scroll-snap-align: center;
+      position: relative;
+      background: var(--bg-elevated);
+      box-shadow: 0 14px 30px rgba(44, 29, 27, 0.14);
+    }
+
+    .photo-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-placeholder {
+      width: 100%;
+      height: 100%;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(145deg, #EAD6CB, #DFC4B6);
+      color: var(--ink);
+    }
+
+    .slide-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(28, 20, 19, 0.65);
+      backdrop-filter: blur(6px);
+      color: #FAF2ED;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .slide-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 16px 14px;
+      background: linear-gradient(to top, rgba(24, 14, 14, 0.78), transparent);
+      color: #FAF2ED;
+      font-family: var(--serif);
+      font-size: 18px;
+      text-align: left;
+    }
+
+    /* LETTER */
+    .letter-section {
+      padding: 36px 28px;
+      text-align: left;
+    }
+
+    .letter-p {
+      font-family: var(--serif);
+      font-size: 20px;
+      line-height: 1.58;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .letter-sign {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      color: var(--wine);
+      margin-top: 8px;
+    }
+
+    /* TIMELINE */
+    .days-counter {
+      font-family: var(--serif);
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--wine);
+      line-height: 1;
+      margin-top: 10px;
+    }
+
+    .days-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+
+    .days-since {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    .origin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 18px 0 30px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-card);
+      border: 1px solid var(--wine-soft);
+      padding: 7px 14px;
+      border-radius: 99px;
+    }
+
+    .timeline-list {
+      position: relative;
+      text-align: left;
+      padding-left: 24px;
+      margin-top: 8px;
+    }
+
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 8px;
+      width: 1.5px;
+      background: rgba(153, 27, 50, 0.22);
+    }
+
+    .tl-item {
+      position: relative;
+      margin-bottom: 26px;
+    }
+
+    .tl-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -22px;
+      top: 5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--wine);
+      box-shadow: 0 0 0 4px var(--bg);
+    }
+
+    .tl-date {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--wine);
+      margin-bottom: 3px;
+    }
+
+    .tl-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .tl-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* ================= INTERACTIVE MAP (LEAFLET + FALLBACK SVG) ================= */
+    .map-card {
+      position: relative;
+      width: 100%;
+      height: 338px;
+      border-radius: 22px;
+      background: #E8DBD0;
+      border: 1px solid rgba(153, 27, 50, 0.2);
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 28px rgba(44, 29, 27, 0.12);
+    }
+
+    .map-fallback-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.45s ease;
+      z-index: 2;
+    }
+
+    .map-fallback-wrap.hidden-behind {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .map-viewport {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    .leaflet-host {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+
+    .leaflet-host.ready {
+      opacity: 1;
+      z-index: 3;
+    }
+
+    /* Filtro cálido crema/editorial sobre los tiles reales de OpenStreetMap / CARTO */
+    .leaflet-host .leaflet-tile-pane {
+      filter: sepia(0.34) saturate(0.72) hue-rotate(-10deg) brightness(0.95) contrast(0.96);
+    }
+
+    .leaflet-host .leaflet-control-attribution {
+      font-size: 8.5px !important;
+      background: rgba(250, 242, 237, 0.78) !important;
+      color: var(--ink-soft) !important;
+      padding: 2px 6px !important;
+      border-top-left-radius: 6px;
+    }
+
+    .leaflet-host .leaflet-control-attribution a {
+      color: var(--ink) !important;
+    }
+
+    /* Pines tipo gota vino tinto para Leaflet */
+    .teardrop-pin-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .teardrop-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50% 50% 50% 0;
+      background: var(--wine);
+      border: 2px solid #FAF2ED;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 12px rgba(44, 29, 27, 0.32);
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .teardrop-pin span {
+      transform: rotate(45deg);
+      color: #FAF2ED;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--sans);
+      line-height: 1;
+    }
+
+    .teardrop-pin.active {
+      background: var(--wine-dark);
+      transform: rotate(-45deg) scale(1.22);
+      box-shadow: 0 0 0 6px rgba(153, 27, 50, 0.2), 0 8px 16px rgba(44, 29, 27, 0.36);
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: var(--bg-card) !important;
+      color: var(--ink) !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(153, 27, 50, 0.2);
+      box-shadow: 0 8px 20px rgba(44, 29, 27, 0.16) !important;
+      font-family: var(--sans) !important;
+    }
+
+    .leaflet-popup-tip {
+      background: var(--bg-card) !important;
+    }
+
+    .popup-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .popup-tag {
+      font-size: 10.5px;
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      background: #FAF2ED;
+      border: 1px solid rgba(44, 29, 27, 0.08);
+      border-radius: 11px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      z-index: 10;
+    }
+
+    .map-zoom-btn {
+      width: 31px;
+      height: 31px;
+      border: none;
+      background: #FAF2ED;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease;
+    }
+
+    .map-zoom-btn:hover {
+      background: #F0E3DA;
+    }
+
+    .map-zoom-btn:not(:last-child) {
+      border-bottom: 1px solid rgba(44, 29, 27, 0.12);
+    }
+
+    .map-region-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(250, 242, 237, 0.88);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(153, 27, 50, 0.18);
+      color: var(--ink);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 99px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .map-pill-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 23, 22, 0.86);
+      color: #FAF2ED;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 99px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .svg-pin {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .svg-pin .pin-pulse {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .svg-pin.active .pin-pulse {
+      opacity: 0.26;
+    }
+
+    .places-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .place-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(250, 242, 237, 0.55);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .place-row.active {
+      background: #FAF2ED;
+      border-color: rgba(153, 27, 50, 0.35);
+      box-shadow: 0 8px 20px rgba(153, 27, 50, 0.08);
+    }
+
+    .place-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--wine);
+      color: #FAF2ED;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .place-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .place-name {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .place-tag {
+      font-size: 10.5px;
+      background: var(--bg-elevated);
+      color: var(--ink-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .place-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    /* FINAL SURPRISE CTA */
+    .surprise-box {
+      padding: 46px 24px 56px;
+      text-align: center;
+    }
+
+    .mini-heart {
+      color: var(--wine);
+      font-size: 20px;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: pulseBeat 1.8s infinite;
+    }
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .surprise-title {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .surprise-text {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      max-width: 280px;
+      margin: 0 auto 24px;
+    }
+
+    .surprise-text em {
+      font-family: var(--serif);
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .btn-wine {
+      background: var(--wine);
+      color: #FAF2ED;
+      border: none;
+      border-radius: 99px;
+      padding: 15px 30px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(153, 27, 50, 0.32);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-wine:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= MODAL QUIZ & TICKET ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 430px;
+      margin: 0 auto;
+      background: var(--bg);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeInModal 0.35s ease;
+    }
+
+    @keyframes fadeInModal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .quiz-dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin: 14px 0 26px;
+    }
+
+    .q-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(153, 27, 50, 0.22);
+      transition: all 0.3s ease;
+    }
+
+    .q-dot.active {
+      width: 18px;
+      background: var(--wine);
+    }
+
+    .q-dot.done {
+      background: var(--wine);
+    }
+
+    .quiz-question {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 26px;
+      max-width: 330px;
+    }
+
+    .quiz-options {
+      width: 100%;
+      max-width: 330px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-opt {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(44, 29, 27, 0.14);
+      padding: 14px 10px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-opt:hover {
+      color: var(--wine);
+    }
+
+    .quiz-opt.wrong {
+      color: #DC2626;
+      animation: shakeOpt 0.3s ease;
+    }
+
+    .quiz-opt.correct {
+      color: var(--wine);
+      font-weight: 700;
+    }
+
+    @keyframes shakeOpt {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .quiz-feedback {
+      font-size: 12.5px;
+      color: var(--wine);
+      font-weight: 600;
+      min-height: 20px;
+      margin-top: 16px;
+    }
+
+    /* VALE ESPECIAL TICKET */
+    .ticket-card {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-card);
+      border: 1.5px dashed rgba(153, 27, 50, 0.45);
+      border-radius: 18px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 40px rgba(44, 29, 27, 0.12);
+      margin-bottom: 26px;
+    }
+
+    .ticket-card::before,
+    .ticket-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px dashed rgba(153, 27, 50, 0.45);
+      transform: translateY(-50%);
+    }
+
+    .ticket-card::before { left: -12px; }
+    .ticket-card::after { right: -12px; }
+
+    .ticket-scissors {
+      font-size: 18px;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .ticket-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+    }
+
+    .ticket-prize {
+      font-family: var(--serif);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .ticket-sub {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .ticket-sign {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--wine);
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- ==================== PANTALLAS 1 Y 2: INTRO + CORAZÓN ==================== -->
+  <div class="intro-screen" id="introScreen">
+    <!-- PASO 1 -->
+    <div class="intro-step" id="step1">
+      <div class="kicker">TIENES UN REGALO</div>
+      <div class="intro-title">Sara</div>
+      <div class="intro-from">De Andrés ❤️</div>
+      <p class="intro-quote">“Espero que te guste, mi amor. ❤️ Lo hice con todo mi corazón, solo para ti.”</p>
+      <div class="divider-line"></div>
+      <div class="tap-hint">Toca el corazón para descubrir tu regalo.</div>
+      <button class="heart-btn" onclick="goToHeartStep()" aria-label="Continuar">
+        <svg class="heart-svg" viewBox="0 0 120 110">
+          <path d="M60 98 C25 72 8 52 8 32 C8 16 20 6 35 6 C46 6 55 13 60 22 C65 13 74 6 85 6 C100 6 112 16 112 32 C112 52 95 72 60 98 Z"
+                fill="none" stroke="#991B32" stroke-width="2.2" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="intro-step hidden" id="step2">
+      <button class="heart-btn" onclick="tapHeartUnlock()" aria-label="Tocar corazón">
+        <svg class="heart-svg" viewBox="0 0 120 110">
+          <defs>
+            <clipPath id="heartClip">
+              <path d="M60 98 C25 72 8 52 8 32 C8 16 20 6 35 6 C46 6 55 13 60 22 C65 13 74 6 85 6 C100 6 112 16 112 32 C112 52 95 72 60 98 Z" />
+            </clipPath>
+          </defs>
+          <rect id="heartFillRect" x="0" y="110" width="120" height="110" fill="#991B32" clip-path="url(#heartClip)" style="transition: y 0.35s ease;" />
+          <path d="M60 98 C25 72 8 52 8 32 C8 16 20 6 35 6 C46 6 55 13 60 22 C65 13 74 6 85 6 C100 6 112 16 112 32 C112 52 95 72 60 98 Z"
+                fill="none" stroke="#991B32" stroke-width="2.2" />
+        </svg>
+      </button>
+      <div class="tap-hint" id="heartStepText" style="margin-top: 14px;">Cada toque abre un pedacito del recuerdo.</div>
+      <div class="heart-progress-dots">
+        <span class="h-dot" id="hd0"></span>
+        <span class="h-dot" id="hd1"></span>
+        <span class="h-dot" id="hd2"></span>
+        <span class="h-dot" id="hd3"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTENIDO PRINCIPAL WRAPPED ==================== -->
+  <main class="wrapped-content" id="wrappedContent">
+
+    <!-- PORTADA CON FOTO -->
+    <section class="hero-section">
+      <img id="heroImg" class="hero-img" src="portada.jpg" alt="Sara y Andrés"
+           onerror="this.style.display='none'; document.getElementById('heroFallback').style.display='flex';" />
+      <div id="heroFallback" class="hero-fallback" style="display:none;">
+        <div style="font-size: 32px; margin-bottom: 10px;">📸</div>
+        <div style="font-family: var(--serif); font-size: 22px;">Tu foto favorita aquí</div>
+        <div style="font-size: 12px; opacity: 0.75; margin-top: 6px; max-width: 240px;">Guarda tu foto como <strong>portada.jpg</strong> en la misma carpeta de este archivo.</div>
+      </div>
+      <div class="hero-gradient">
+        <div class="hero-kicker">PARA</div>
+        <h1 class="hero-name">Sara</h1>
+        <div class="hero-couple">Sara y Andrés</div>
+        <div class="hero-date">DE ANDRÉS • 23 DE FEBRERO DE 2024</div>
+      </div>
+    </section>
+
+    <!-- VINILO + SPOTIFY -->
+    <section class="section">
+      <div class="vinyl-box">
+        <div class="vinyl-disc" id="vinylDisc">
+          <button class="vinyl-center-btn" id="vinylBtn" onclick="toggleAudio()">▶</button>
+        </div>
+        <div class="vinyl-label">Nuestra canción</div>
+      </div>
+
+      <div class="section-kicker">SPOTIFY</div>
+      <a class="spotify-card" id="spotifyLink" href="https://open.spotify.com/intl-es/track/1l2EtgqYcbx7DMSx4f5Iv7" target="_blank" rel="noopener">
+        <div class="spotify-cover" id="songCoverBox">
+          <img src="cancion.jpg" alt="Portada" onerror="this.style.display='none'; this.parentElement.textContent='🎵';" />
+        </div>
+        <div class="spotify-meta">
+          <div class="spotify-song" id="songTitleTxt">Queriéndote</div>
+          <div class="spotify-artist" id="songArtistTxt">La Zaga</div>
+          <div class="spotify-tag">⊕ Escuchar nuestra canción</div>
+        </div>
+        <div class="spotify-play">▶</div>
+      </a>
+      <audio id="bgAudio" src="cancion.mp3" preload="none"></audio>
+    </section>
+
+    <!-- GALERÍA DE MOMENTOS -->
+    <section class="section" style="padding-top: 12px;">
+      <div class="section-kicker">GALERÍA</div>
+      <h2 class="section-heading">Momentos que no se borran</h2>
+
+      <div class="carousel-wrap">
+        <div class="carousel-track" id="galleryTrack"></div>
+      </div>
+    </section>
+
+    <!-- CARTA DE CUMPLEAÑOS -->
+    <section class="letter-section">
+      <p class="letter-p">Si estás leyendo esto es porque quería regalarte algo diferente en tu cumpleaños. Algo que no se guarde en una caja, sino en el corazón.</p>
+      <p class="letter-p">Todavía me acuerdo de aquel 29 de enero de 2023 grabando con Studio 8, de cuando apareciste en mi cumpleaños ese junio y de cómo todo fue tomando forma hasta que empezamos oficialmente esta historia. Desde entonces, has llenado mis días de risas, de calma y de un montón de recuerdos que nunca quiero olvidar.</p>
+      <p class="letter-p">Hemos compartido viajes, entrenos desde temprano, antojos nocturnos y momentos que nos han hecho crecer juntos. Y si algo he aprendido contigo es que, pase lo que pase, siempre merece la pena seguir caminando de tu mano. <em>Semper Tecum.</em></p>
+      <div class="letter-sign">Feliz cumpleaños, mi Minnie. Te amo 3000. — Andrés ❤️</div>
+    </section>
+
+    <!-- LÍNEA DEL TIEMPO + CONTADOR DE DÍAS -->
+    <section class="section">
+      <h2 class="section-heading">Nuestra línea del tiempo</h2>
+      <div class="days-counter" id="daysTogetherCount">0</div>
+      <div class="days-label">DÍAS JUNTOS</div>
+      <div class="days-since">desde 23 de febrero de 2024</div>
+      <div class="origin-pill">📍 Todo empezó en Bucaramanga</div>
+
+      <div class="timeline-list" id="timelineList"></div>
+    </section>
+
+    <!-- MAPA DE NUESTRA HISTORIA (ENFOCADO EN BOGOTÁ, MEDELLÍN Y SANTANDER) -->
+    <section class="section">
+      <h2 class="section-heading">El mapa de nuestra historia</h2>
+      <p class="section-sub">Enfocado en Bogotá, Medellín y Santander. Cada punto es un lugar que nos ha hecho tal y como somos. Tócalos y revívelos.</p>
+
+      <div class="map-card">
+        <div class="map-zoom-controls">
+          <button class="map-zoom-btn" onclick="zoomMap(1)" aria-label="Acercar">+</button>
+          <button class="map-zoom-btn" onclick="zoomMap(-1)" aria-label="Alejar">−</button>
+          <button class="map-zoom-btn" onclick="resetMapView()" aria-label="Ver los 3 destinos" title="Ver todo">↺</button>
+        </div>
+
+        <div class="map-region-badge">Medellín · Santander · Bogotá</div>
+
+        <!-- 1. Mapa real interactivo Leaflet / OpenStreetMap (se activa automáticamente con internet) -->
+        <div class="leaflet-host" id="leafletMap"></div>
+
+        <!-- 2. Mapa vectorial regional proyectado con coordenadas exactas (funciona también sin internet) -->
+        <div class="map-fallback-wrap" id="fallbackMapWrap">
+          <div class="map-viewport" id="mapViewport">
+            <svg id="fallbackMapSvg" viewBox="0 0 380 338" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <!-- Fondo cálido del resto de Colombia -->
+              <rect width="380" height="338" fill="#EAE0D7" />
+
+              <!-- Boyacá (contexto entre Santander y Cundinamarca) -->
+              <path d="M335.3,126.2 L306.7,148.7 L279.9,166.7 L247.7,185.7 L226.2,191.1 L211.9,178.5 L192.2,157.7 L174.4,137.0 L169.9,148.7 L161.8,187.5 L192.2,207.3 L223.5,221.7 L253.0,238.0 L281.6,265.0 L321.9,247.9 L353.2,211.8 L375.5,162.2 L380.0,117.2 L346.0,100.9 Z"
+                    fill="#E2D4C8" stroke="#CBB7A6" stroke-width="1" stroke-linejoin="round" />
+
+              <!-- Antioquia (enfocado) -->
+              <path d="M0.0,0.0 L232.5,0.0 L227.1,40.6 L228.9,66.7 L207.4,90.1 L183.3,117.2 L169.9,148.7 L161.8,187.5 L140.4,205.5 L111.8,211.8 L76.0,196.5 L40.2,202.8 L0.0,198.3 Z"
+                    fill="#DBC4B2" stroke="#BC9F89" stroke-width="1.35" stroke-linejoin="round" />
+
+              <!-- Cundinamarca / Bogotá (enfocado) -->
+              <path d="M161.8,187.5 L192.2,207.3 L223.5,221.7 L253.0,238.0 L281.6,265.0 L288.8,297.4 L268.2,324.5 L214.6,338.0 L143.1,338.0 L145.7,311.0 L152.0,268.6 L153.8,232.5 Z"
+                    fill="#DBC4B2" stroke="#BC9F89" stroke-width="1.35" stroke-linejoin="round" />
+
+              <!-- Santander (protagonista, ligeramente más cálido) -->
+              <path d="M235.2,16.2 L263.8,28.8 L292.4,36.1 L317.4,52.3 L339.8,73.9 L346.0,100.9 L335.3,126.2 L306.7,148.7 L279.9,166.7 L247.7,185.7 L226.2,191.1 L211.9,178.5 L192.2,157.7 L174.4,137.0 L184.2,117.2 L208.3,90.1 L230.7,66.7 L228.0,40.6 Z"
+                    fill="#D2B49F" stroke="#A67E66" stroke-width="1.5" stroke-linejoin="round" />
+
+              <!-- Río Magdalena (referencia geográfica real entre Antioquia y Santander) -->
+              <path d="M144.0,338.0 L147.5,311.0 L152.9,268.6 L154.7,232.5 L162.7,187.5 L170.8,148.7 L184.2,117.2 L209.2,90.1 L229.8,66.7 L228.0,40.6 L234.3,13.5 L238.7,0.0"
+                    fill="none" stroke="#9BB0BA" stroke-width="2.6" stroke-linecap="round" opacity="0.72" />
+              <text x="172" y="131" fill="#6F858F" font-size="6.8" font-style="italic" font-weight="600"
+                    font-family="Plus Jakarta Sans, sans-serif" transform="rotate(-62 172 131)" opacity="0.88">Río Magdalena</text>
+
+              <!-- Nombres de departamentos -->
+              <text x="86" y="84" text-anchor="middle" fill="#6C5247" font-size="9.5" font-weight="700"
+                    letter-spacing="1.6" font-family="Plus Jakarta Sans, sans-serif" opacity="0.62">ANTIOQUIA</text>
+              <text x="260" y="138" text-anchor="middle" fill="#5D3E33" font-size="9.2" font-weight="700"
+                    letter-spacing="1.4" font-family="Plus Jakarta Sans, sans-serif" opacity="0.68">SANTANDER</text>
+              <text x="315" y="198" text-anchor="middle" fill="#7D675E" font-size="7.8" font-weight="600"
+                    letter-spacing="1.1" font-family="Plus Jakarta Sans, sans-serif" opacity="0.62">BOYACÁ</text>
+              <text x="195" y="242" text-anchor="middle" fill="#6C5247" font-size="7.8" font-weight="700"
+                    letter-spacing="0.9" font-family="Plus Jakarta Sans, sans-serif" opacity="0.6">CUNDINAMARCA</text>
+
+              <!-- Rutas punteadas (Bucaramanga → Barrancabermeja → Medellín y Bucaramanga → San Gil → Jesús María → Bogotá) -->
+              <path d="M297.5,61.4 Q264,53 232.1,66.2 Q152,88 77.7,140.2"
+                    fill="none" stroke="#991B32" stroke-width="1.65" stroke-dasharray="4 4" opacity="0.72" />
+              <path d="M297.5,61.4 Q306,86 296.6,112.2 Q272,149 238.6,173.4 Q216,225 212.6,278.4"
+                    fill="none" stroke="#991B32" stroke-width="1.65" stroke-dasharray="4 4" opacity="0.72" />
+
+              <!-- Etiquetas de ciudades y pines (se llenan desde JS usando coordenadas reales) -->
+              <g id="svgLabelsGroup"></g>
+              <g id="mapPinsGroup"></g>
+
+              <!-- Mini mapa de Colombia indicando la zona enfocada -->
+              <g transform="translate(0, 0)">
+                <rect x="303" y="248" width="70" height="83" rx="10" fill="#FAF2ED" fill-opacity="0.88"
+                      stroke="#991B32" stroke-opacity="0.22" stroke-width="1" />
+                <path d="M345.4,255.7 L343.0,260.4 L333.1,260.8 L326.9,264.3 L318.4,272.0 L316.0,278.0 L317.5,291.6 L310.4,302.3 L317.5,305.3 L329.3,308.3 L338.8,313.9 L350.1,319.9 L353.4,326.7 L355.8,313.5 L367.6,303.6 L363.4,292.5 L364.8,282.2 L349.6,278.8 L341.6,277.1 L339.2,269.4 L347.3,259.6 Z"
+                      fill="#DFCBBF" stroke="#B79886" stroke-width="0.8" />
+                <rect x="322.4" y="275.4" width="20.1" height="16.0" rx="2" fill="#991B32" fill-opacity="0.22"
+                      stroke="#991B32" stroke-width="1.2" />
+                <text x="338" y="328" text-anchor="middle" fill="#6B534E" font-size="6.4" font-weight="700"
+                      letter-spacing="0.8" font-family="Plus Jakarta Sans, sans-serif">COLOMBIA</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="map-pill-hint">Toca los puntos del mapa ♥</div>
+      </div>
+
+      <div class="places-list" id="placesList"></div>
+    </section>
+
+    <!-- UNA ÚLTIMA SORPRESA -->
+    <section class="surprise-box">
+      <div class="mini-heart">♥</div>
+      <h2 class="surprise-title">UNA ÚLTIMA SORPRESA</h2>
+      <p class="surprise-text">Pensabas que el regalo había terminado...<br><em>Pero todavía tengo algo preparado para ti.</em></p>
+      <button class="btn-wine" onclick="openQuizModal()">Descubrir la sorpresa ♥</button>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL QUIZ (3 PREGUNTAS) ==================== -->
+  <div class="modal-overlay" id="quizModal">
+    <button class="close-modal" onclick="closeModals()">✕</button>
+    <p style="font-size: 12.5px; color: var(--ink-soft); max-width: 280px; line-height: 1.45;">
+      Para descubrir mi última sorpresa tendrás que responder unas preguntas sobre nosotros.
+    </p>
+    <div class="quiz-dots">
+      <span class="q-dot active" id="qd0"></span>
+      <span class="q-dot" id="qd1"></span>
+      <span class="q-dot" id="qd2"></span>
+    </div>
+
+    <div class="kicker" id="quizCounter">PREGUNTA 1 DE 3</div>
+    <h3 class="quiz-question" id="quizQuestion"></h3>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  </div>
+
+  <!-- ==================== MODAL VALE ESPECIAL ==================== -->
+  <div class="modal-overlay" id="ticketModal">
+    <button class="close-modal" onclick="closeModals()">✕</button>
+    <div class="ticket-card">
+      <div class="ticket-scissors">✂</div>
+      <div class="ticket-kicker">VALE ESPECIAL DE CUMPLEAÑOS</div>
+      <div class="ticket-prize" id="ticketPrizeTxt">✈️ UNA ESCAPADA SORPRESA JUNTOS</div>
+      <div class="ticket-sub" id="ticketSubTxt">Válido para celebrar tu cumpleaños como te mereces, con todo planeado por mí.</div>
+      <div class="ticket-sign">— ANDRÉS</div>
+    </div>
+    <button class="back-link" onclick="closeModals()">Volver al regalo</button>
+  </div>
+
+</div>
+
+<!-- Leaflet JS (si hay internet, se monta automáticamente encima del SVG sin interrupciones) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+
+<script>
+  /* =====================================================================
+     PANEL DE EDICIÓN RÁPIDA PARA ANDRÉS
+     Aquí puedes cambiar el vale final, las fotos, la canción o los textos.
+     ===================================================================== */
+  const REGALO_CONFIG = {
+    // 1. VALE ESPECIAL FINAL (edita aquí el plan que vayas a armar):
+    valeTitulo: "✈️ UNA ESCAPADA SORPRESA JUNTOS",
+    valeDescripcion: "Válido para celebrar tu cumpleaños como te mereces, con todo planeado por mí.",
+
+    // 2. CANCIÓN EN SPOTIFY:
+    cancionNombre: "Queriéndote",
+    cancionArtista: "La Zaga",
+    spotifyUrl: "https://open.spotify.com/search/Queri%C3%A9ndote%20La%20Zaga",
+
+    // 3. FOTOS DE LA GALERÍA (pon tus imágenes en la misma carpeta con estos nombres):
+    galeria: [
+      { archivo: "galeria1.jpg", caption: "Donde empezó todo • Studio 8" },
+      { archivo: "galeria2.jpg", caption: "Primer trabajo juntos" },
+      { archivo: "galeria3.jpg", caption: "Nuestras salidas favoritas" },
+      { archivo: "galeria4.jpg", caption: "23 de febrero de 2024 • Semper Tecum" },
+      { archivo: "galeria5.jpg", caption: "Entrenando juntos como equipo" },
+      { archivo: "galeria6.jpg", caption: "Nuestro primer viaje a Medellín" },
+      { archivo: "galeria7.jpg", caption: "Primer cumpleaños juntos (yo)" },
+      { archivo: "galeria8.jpg", caption: "Segundo cumpleaños juntos (tú)" },
+      { archivo: "galeria9.jpg", caption: "Tercer cumpleaños juntos (yo)" },
+      { archivo: "galeria10.jpg", caption: "Cuarto cumpleaños juntos (tú)" },
+      { archivo: "galeria11.jpg", caption: "Quinto cumpleaños juntos (yo)" },
+      { archivo: "galeria12.jpg", caption: "Sexto cumpleaños juntos (tú)" },
+      { archivo: "galeria13.jpg", caption: "Septimo cumpleaños juntos (yo)" },
+      { archivo: "galeria14.jpg", caption: "Primera navidad juntos" },
+      { archivo: "galeria15.jpg", caption: "Primer año nuevo juntos" },
+      { archivo: "galeria16.jpg", caption: "Segunda navidad juntos" },
+      { archivo: "galeria17.jpg", caption: "Segundo año nuevo juntos" },
+      { archivo: "galeria18.jpg", caption: "Tercera navidad juntos" },
+      { archivo: "galeria19.jpg", caption: "Tercer año nuevo juntos" },
+      { archivo: "galeria20.jpg", caption: "Feliz cumpleaños, mi Sara ❤️" }
+    ]
+  };
+
+  // Aplicar textos configurables
+  document.getElementById('ticketPrizeTxt').textContent = REGALO_CONFIG.valeTitulo;
+  document.getElementById('ticketSubTxt').textContent = REGALO_CONFIG.valeDescripcion;
+  document.getElementById('songTitleTxt').textContent = REGALO_CONFIG.cancionNombre;
+  document.getElementById('songArtistTxt').textContent = REGALO_CONFIG.cancionArtista;
+  document.getElementById('spotifyLink').href = REGALO_CONFIG.spotifyUrl;
+
+  /* =====================================================================
+     1. ANIMACIÓN DE ENTRADA CON CORAZÓN
+     ===================================================================== */
+  function goToHeartStep() {
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+  }
+
+  let heartTaps = 0;
+  const heartMessages = [
+    "Cada toque abre un pedacito del recuerdo.",
+    "Un poquito más... ahí están nuestras risas.",
+    "Ya casi se abre todo lo que guardé para ti.",
+    "¡Listo, mi amor! ❤️"
+  ];
+
+  function tapHeartUnlock() {
+    if (heartTaps >= 4) return;
+    heartTaps++;
+    const yPos = 110 - (heartTaps * 27.5);
+    document.getElementById('heartFillRect').setAttribute('y', yPos);
+    document.getElementById(`hd${heartTaps - 1}`).classList.add('filled');
+    document.getElementById('heartStepText').textContent = heartMessages[heartTaps - 1];
+
+    if (heartTaps === 4) {
+      setTimeout(() => {
+        document.getElementById('introScreen').classList.add('fade-out');
+        document.getElementById('wrappedContent').classList.add('visible');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        // Reajustar tamaño del mapa real si ya está inicializado
+        if (leafletMap && mapBounds) {
+          setTimeout(() => {
+            leafletMap.invalidateSize();
+            leafletMap.fitBounds(mapBounds, { padding: [36, 36] });
+          }, 120);
+        }
+      }, 450);
+    }
+  }
+
+  /* =====================================================================
+     2. REPRODUCTOR VINILO (SI PONES cancion.mp3 SUENA DIRECTO)
+     ===================================================================== */
+  function toggleAudio() {
+    const audio = document.getElementById('bgAudio');
+    const disc = document.getElementById('vinylDisc');
+    const btn = document.getElementById('vinylBtn');
+
+    if (audio.paused) {
+      audio.play().then(() => {
+        disc.classList.add('playing');
+        btn.textContent = '❚❚';
+      }).catch(() => {
+        disc.classList.toggle('playing');
+        btn.textContent = disc.classList.contains('playing') ? '❚❚' : '▶';
+      });
+    } else {
+      audio.pause();
+      disc.classList.remove('playing');
+      btn.textContent = '▶';
+    }
+  }
+
+  /* =====================================================================
+     3. RENDERIZAR GALERÍA DESLIZABLE
+     ===================================================================== */
+  const galleryTrack = document.getElementById('galleryTrack');
+  const totalPhotos = REGALO_CONFIG.galeria.length;
+  REGALO_CONFIG.galeria.forEach((item, idx) => {
+    const slide = document.createElement('div');
+    slide.className = 'photo-slide';
+    slide.innerHTML = `
+      <span class="slide-badge">${idx + 1}/${totalPhotos}</span>
+      <img src="${item.archivo}" alt="${item.caption}"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="slide-placeholder" style="display:none;">
+        <div style="font-size: 28px; margin-bottom: 8px;">🖼️</div>
+        <div style="font-family: var(--serif); font-size: 20px; font-weight: 700;">${item.caption}</div>
+        <div style="font-size: 11.5px; color: var(--ink-soft); margin-top: 6px;">Guarda tu foto como <strong>${item.archivo}</strong></div>
+      </div>
+      <div class="slide-caption">${item.caption}</div>
+    `;
+    galleryTrack.appendChild(slide);
+  });
+
+  /* =====================================================================
+     4. CONTADOR DE DÍAS Y LÍNEA DEL TIEMPO
+     ===================================================================== */
+  const startRelationship = new Date('2024-02-23T00:00:00');
+  const daysTogether = Math.max(0, Math.floor((new Date() - startRelationship) / 86400000));
+  document.getElementById('daysTogetherCount').textContent = daysTogether;
+
+  const timelineEvents = [
+    {
+      date: "29 DE ENERO DE 2023",
+      title: "Grabación con Studio 8",
+      desc: "El día en que nos conocimos frente a las cámaras y empezó nuestra historia sin imaginar todo lo que vendría."
+    },
+    {
+      date: "10 DE JUNIO DE 2023",
+      title: "Apareciste en mi cumpleaños",
+      desc: "Todavía no éramos novios, pero ya hablábamos mucho y se sentía esa conexión especial entre los dos."
+    },
+    {
+      date: "24 DE ENERO DE 2024",
+      title: "Tu cumpleaños",
+      desc: "Estuve ahí celebrando tu día, y desde ese momento hemos estado juntos en cada cumpleaños."
+    },
+    {
+      date: "23 DE FEBRERO DE 2024",
+      title: "Nuestro aniversario",
+      desc: "El inicio oficial de nuestro camino juntos y de nuestra promesa: Semper Tecum."
+    },
+    {
+      date: "28 DE MAYO DE 2024",
+      title: "Oficialmente mi novia",
+      desc: "El día en que te pedí con todas las letras que fueras mi novia."
+    },
+    {
+      date: "DICIEMBRE 2024",
+      title: "Primera Navidad y Año Nuevo juntos",
+      desc: "Despidiendo el año abrazados y recibiendo uno nuevo llenos de planes."
+    },
+    {
+      date: "2 DE ENERO DE 2026",
+      title: "Nuestro primer día de gym juntos",
+      desc: "Arrancando el año entrenando lado a lado como el mejor equipo."
+    },
+    {
+      date: "22 DE ENERO DE 2026",
+      title: "Nuestro primer viaje juntos a Medellín",
+      desc: "Nuestra primera gran escapada juntos, sumando recuerdos que se quedan para siempre."
+    },
+    {
+      date: "HOY • TU CUMPLEAÑOS",
+      title: "Celebrando tu vida otra vez",
+      desc: "Un año más a tu lado, agradecido por cada capítulo contigo."
+    }
+  ];
+
+  const timelineList = document.getElementById('timelineList');
+  timelineEvents.forEach(ev => {
+    const el = document.createElement('div');
+    el.className = 'tl-item';
+    el.innerHTML = `
+      <div class="tl-dot"></div>
+      <div class="tl-date">${ev.date}</div>
+      <div class="tl-title">${ev.title}</div>
+      <div class="tl-desc">${ev.desc}</div>
+    `;
+    timelineList.appendChild(el);
+  });
+
+  /* =====================================================================
+     5. MAPA INTERACTIVO ENFOCADO EN BOGOTÁ, MEDELLÍN Y SANTANDER
+        Usa Leaflet + OpenStreetMap/CARTO en línea con respaldo SVG exacto.
+     ===================================================================== */
+  const placesData = [
+    {
+      num: 1,
+      shortName: "Bucaramanga",
+      name: "Bucaramanga, Santander",
+      tag: "Donde empezó todo",
+      desc: "La ciudad donde nos conocimos en Studio 8, nuestras salidas por fresas con crema, perros, arepas y cada cita.",
+      lat: 7.1193,
+      lng: -73.1227,
+      labelDx: 0, labelDy: -18, labelAnchor: "middle"
+    },
+    {
+      num: 2,
+      shortName: "San Gil",
+      name: "San Gil, Santander",
+      tag: "Escapada santandereana",
+      desc: "Paisajes, aventura y momentos inolvidables recorriendo Santander juntos.",
+      lat: 6.5553,
+      lng: -73.1333,
+      labelDx: 14, labelDy: 3, labelAnchor: "start"
+    },
+    {
+      num: 3,
+      shortName: "Jesús María",
+      name: "Jesús María, Santander",
+      tag: "Recuerdo especial",
+      desc: "Otro destino especial que quedó guardado para siempre en nuestra historia.",
+      lat: 5.8764,
+      lng: -73.7811,
+      labelDx: -14, labelDy: 4, labelAnchor: "end"
+    },
+    {
+      num: 4,
+      shortName: "Barrancabermeja",
+      name: "Barrancabermeja, Santander",
+      tag: "Bajo el sol del puerto",
+      desc: "Viajando juntos y sumando kilómetros y anécdotas de tu mano.",
+      lat: 7.0653,
+      lng: -73.8547,
+      labelDx: -10, labelDy: -17, labelAnchor: "middle"
+    },
+    {
+      num: 5,
+      shortName: "Medellín",
+      name: "Medellín, Antioquia",
+      tag: "22 de enero de 2026",
+      desc: "Nuestro primer viaje juntos; días increíbles recorriendo la ciudad de la eterna primavera.",
+      lat: 6.2442,
+      lng: -75.5812,
+      labelDx: 0, labelDy: 20, labelAnchor: "middle"
+    },
+    {
+      num: 6,
+      shortName: "Bogotá",
+      name: "Bogotá, Cundinamarca",
+      tag: "Aventura en la capital",
+      desc: "Frío, risas y planes inolvidables conociendo la ciudad juntos.",
+      lat: 4.7110,
+      lng: -74.0721,
+      labelDx: 0, labelDy: 20, labelAnchor: "middle"
+    }
+  ];
+
+  // Proyección geográfica exacta para el SVG de respaldo (4.05°–7.80° N, -76.45°–-72.20° W)
+  const SVG_BOUNDS = { latMin: 4.05, latMax: 7.80, lngMin: -76.45, lngMax: -72.20, w: 380, h: 338 };
+  function projectLatLngToSvg(lat, lng) {
+    const x = (lng - SVG_BOUNDS.lngMin) / (SVG_BOUNDS.lngMax - SVG_BOUNDS.lngMin) * SVG_BOUNDS.w;
+    const y = (SVG_BOUNDS.latMax - lat) / (SVG_BOUNDS.latMax - SVG_BOUNDS.latMin) * SVG_BOUNDS.h;
+    return { x, y };
+  }
+
+  let selectedPlaceIdx = 0;
+  let svgZoom = 1.0;
+  let svgPanX = 0;
+  let svgPanY = 0;
+  let leafletMap = null;
+  let leafletActive = false;
+  let leafletMarkers = [];
+  let mapBounds = null;
+
+  const mapViewport = document.getElementById('mapViewport');
+  const pinsGroup = document.getElementById('mapPinsGroup');
+  const labelsGroup = document.getElementById('svgLabelsGroup');
+  const placesList = document.getElementById('placesList');
+
+  function applySvgTransform() {
+    mapViewport.style.transform = `translate(${svgPanX}px, ${svgPanY}px) scale(${svgZoom})`;
+  }
+
+  // Renderizar etiquetas, pines SVG exactos y lista de lugares
+  placesData.forEach((p, idx) => {
+    const pt = projectLatLngToSvg(p.lat, p.lng);
+    p.svgX = pt.x;
+    p.svgY = pt.y;
+
+    // Etiqueta de ciudad
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    lbl.setAttribute('x', (pt.x + p.labelDx).toFixed(1));
+    lbl.setAttribute('y', (pt.y + p.labelDy).toFixed(1));
+    lbl.setAttribute('text-anchor', p.labelAnchor);
+    lbl.setAttribute('fill', '#2C1D1B');
+    lbl.setAttribute('font-size', '9.2');
+    lbl.setAttribute('font-weight', '700');
+    lbl.setAttribute('font-family', 'Plus Jakarta Sans, sans-serif');
+    lbl.setAttribute('stroke', '#FAF2ED');
+    lbl.setAttribute('stroke-width', '2.8');
+    lbl.setAttribute('paint-order', 'stroke');
+    lbl.textContent = p.shortName;
+    labelsGroup.appendChild(lbl);
+
+    // Pin SVG tipo marcador circular con halo
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', `svg-pin ${idx === 0 ? 'active' : ''}`);
+    g.setAttribute('data-idx', idx);
+    g.innerHTML = `
+      <circle class="pin-pulse" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="15.5" fill="#991B32" />
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${idx === 0 ? '10.2' : '8.8'}" fill="${idx === 0 ? '#781225' : '#991B32'}" stroke="#FAF2ED" stroke-width="1.9" />
+      <text x="${pt.x.toFixed(1)}" y="${(pt.y + 3.2).toFixed(1)}" text-anchor="middle" fill="#FAF2ED" font-size="8.8" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${p.num}</text>
+    `;
+    g.addEventListener('click', () => selectPlace(idx, true));
+    pinsGroup.appendChild(g);
+
+    // Tarjeta en la lista inferior
+    const row = document.createElement('div');
+    row.className = `place-row ${idx === 0 ? 'active' : ''}`;
+    row.id = `place-row-${idx}`;
+    row.innerHTML = `
+      <div class="place-num">${p.num}</div>
+      <div>
+        <div class="place-head">
+          <span class="place-name">${p.name}</span>
+          <span class="place-tag">${p.tag}</span>
+        </div>
+        <div class="place-desc">${p.desc}</div>
+      </div>
+    `;
+    row.addEventListener('click', () => selectPlace(idx, true));
+    placesList.appendChild(row);
+  });
+
+  function updateActiveUi(index) {
+    selectedPlaceIdx = index;
+    document.querySelectorAll('.place-row').forEach((row, idx) => {
+      row.classList.toggle('active', idx === index);
+    });
+    document.querySelectorAll('.svg-pin').forEach((pin, idx) => {
+      pin.classList.toggle('active', idx === index);
+      const mainCircle = pin.querySelectorAll('circle')[1];
+      mainCircle.setAttribute('r', idx === index ? '10.2' : '8.8');
+      mainCircle.setAttribute('fill', idx === index ? '#781225' : '#991B32');
+    });
+    leafletMarkers.forEach((m, idx) => {
+      const el = m.getElement();
+      if (el) {
+        const inner = el.querySelector('.teardrop-pin');
+        if (inner) inner.classList.toggle('active', idx === index);
+      }
+      m.setZIndexOffset(idx === index ? 500 : 100);
+    });
+  }
+
+  function selectPlace(index, panToPlace = true) {
+    updateActiveUi(index);
+    const p = placesData[index];
+
+    if (leafletActive && leafletMap && panToPlace) {
+      leafletMap.flyTo([p.lat, p.lng], Math.max(leafletMap.getZoom(), 8.6), { duration: 0.7 });
+      if (leafletMarkers[index]) leafletMarkers[index].openPopup();
+    } else if (panToPlace && svgZoom > 1.05) {
+      const dx = (SVG_BOUNDS.w / 2 - p.svgX) * (svgZoom - 1) * 0.75;
+      const dy = (SVG_BOUNDS.h / 2 - p.svgY) * (svgZoom - 1) * 0.75;
+      svgPanX = dx;
+      svgPanY = dy;
+      applySvgTransform();
+    }
+
+    const targetRow = document.getElementById(`place-row-${index}`);
+    if (targetRow) {
+      targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function zoomMap(step) {
+    if (leafletActive && leafletMap) {
+      if (step > 0) leafletMap.zoomIn();
+      else leafletMap.zoomOut();
+      return;
+    }
+    svgZoom = Math.min(2.2, Math.max(1.0, svgZoom + step * 0.35));
+    if (svgZoom === 1.0) {
+      svgPanX = 0;
+      svgPanY = 0;
+    } else {
+      const p = placesData[selectedPlaceIdx];
+      svgPanX = (SVG_BOUNDS.w / 2 - p.svgX) * (svgZoom - 1) * 0.75;
+      svgPanY = (SVG_BOUNDS.h / 2 - p.svgY) * (svgZoom - 1) * 0.75;
+    }
+    applySvgTransform();
+  }
+
+  function resetMapView() {
+    if (leafletActive && leafletMap && mapBounds) {
+      leafletMap.closePopup();
+      leafletMap.fitBounds(mapBounds, { padding: [36, 36] });
+      return;
+    }
+    svgZoom = 1.0;
+    svgPanX = 0;
+    svgPanY = 0;
+    applySvgTransform();
+  }
+
+  // Inicializar Leaflet cuando el script externo termine de cargar (con respaldo automático SVG)
+  function initLeafletWhenReady() {
+    if (typeof L === 'undefined') return;
+    try {
+      leafletMap = L.map('leafletMap', {
+        zoomControl: false,
+        attributionControl: true,
+        zoomSnap: 0.25,
+        minZoom: 5.5,
+        maxZoom: 15,
+        scrollWheelZoom: false
+      });
+
+      const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(leafletMap);
+
+      let revealed = false;
+      tileLayer.on('tileload', () => {
+        if (!revealed) {
+          revealed = true;
+          leafletActive = true;
+          document.getElementById('leafletMap').classList.add('ready');
+          document.getElementById('fallbackMapWrap').classList.add('hidden-behind');
+          leafletMap.invalidateSize();
+        }
+      });
+
+      // Rutas reales: Bucaramanga → Barrancabermeja → Medellín y Bucaramanga → San Gil → Jesús María → Bogotá
+      L.polyline([
+        [7.1193, -73.1227],
+        [7.0653, -73.8547],
+        [6.2442, -75.5812]
+      ], { color: '#991B32', weight: 2, opacity: 0.65, dashArray: '5, 6' }).addTo(leafletMap);
+
+      L.polyline([
+        [7.1193, -73.1227],
+        [6.5553, -73.1333],
+        [5.8764, -73.7811],
+        [4.7110, -74.0721]
+      ], { color: '#991B32', weight: 2, opacity: 0.65, dashArray: '5, 6' }).addTo(leafletMap);
+
+      // Pines numerados tipo gota vino tinto
+      const coords = [];
+      placesData.forEach((p, idx) => {
+        coords.push([p.lat, p.lng]);
+        const icon = L.divIcon({
+          className: 'teardrop-pin-wrap',
+          html: `<div class="teardrop-pin ${idx === 0 ? 'active' : ''}"><span>${p.num}</span></div>`,
+          iconSize: [28, 34],
+          iconAnchor: [14, 30],
+          popupAnchor: [0, -28]
+        });
+
+        const marker = L.marker([p.lat, p.lng], { icon })
+          .addTo(leafletMap)
+          .bindPopup(`<div class="popup-title">${p.shortName}</div><div class="popup-tag">${p.tag}</div>`);
+
+        marker.on('click', () => selectPlace(idx, false));
+        leafletMarkers.push(marker);
+      });
+
+      mapBounds = L.latLngBounds(coords);
+      leafletMap.fitBounds(mapBounds, { padding: [36, 36] });
+    } catch (err) {
+      console.warn('Usando mapa regional SVG integrado:', err);
+    }
+  }
+
+  window.addEventListener('load', initLeafletWhenReady);
+
+  /* =====================================================================
+     6. MINI-QUIZ DE 3 PREGUNTAS -> VALE ESPECIAL
+     ===================================================================== */
+  const quizQuestions = [
+    {
+      q: "¿Cuándo fue el día exacto en que te pedí que fueras oficialmente mi novia?",
+      options: [
+        "El 23 de febrero de 2024",
+        "El 28 de mayo de 2024",
+        "El 30 de marzo de 2024"
+      ],
+      correctIndex: 1
+    },
+    {
+      q: "¿A qué ciudad fue nuestro primer viaje juntos?",
+      options: [
+        "A Medellín, el 22 de enero de 2026",
+        "A Bogotá, en Navidad de 2024",
+        "A San Gil, en enero de 2023"
+      ],
+      correctIndex: 0
+    },
+    {
+      q: "¿Cuál es nuestra frase que significa «Siempre contigo»?",
+      options: [
+        "Te amo 3000",
+        "Por siempre tú y yo",
+        "Semper Tecum"
+      ],
+      correctIndex: 2
+    }
+  ];
+
+  let currentQ = 0;
+
+  function openQuizModal() {
+    currentQ = 0;
+    renderQuizStep();
+    document.getElementById('quizModal').classList.add('open');
+  }
+
+  function closeModals() {
+    document.getElementById('quizModal').classList.remove('open');
+    document.getElementById('ticketModal').classList.remove('open');
+  }
+
+  function renderQuizStep() {
+    const item = quizQuestions[currentQ];
+    document.getElementById('quizCounter').textContent = `PREGUNTA ${currentQ + 1} DE ${quizQuestions.length}`;
+    document.getElementById('quizQuestion').textContent = item.q;
+    document.getElementById('quizFeedback').textContent = '';
+
+    for (let i = 0; i < 3; i++) {
+      const dot = document.getElementById(`qd${i}`);
+      dot.classList.remove('active', 'done');
+      if (i < currentQ) dot.classList.add('done');
+      if (i === currentQ) dot.classList.add('active');
+    }
+
+    const optsBox = document.getElementById('quizOptions');
+    optsBox.innerHTML = '';
+    item.options.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = optText;
+      btn.onclick = () => checkQuizAnswer(btn, idx === item.correctIndex);
+      optsBox.appendChild(btn);
+    });
+  }
+
+  function checkQuizAnswer(btn, isCorrect) {
+    const feedback = document.getElementById('quizFeedback');
+    if (!isCorrect) {
+      btn.classList.remove('wrong');
+      void btn.offsetWidth;
+      btn.classList.add('wrong');
+      feedback.textContent = "Casi, mi amor... intenta con otra opción ❤️";
+      return;
+    }
+
+    btn.classList.add('correct');
+    feedback.textContent = "¡Exacto! ❤️";
+
+    setTimeout(() => {
+      currentQ++;
+      if (currentQ < quizQuestions.length) {
+        renderQuizStep();
+      } else {
+        document.getElementById('quizModal').classList.remove('open');
+        document.getElementById('ticketModal').classList.add('open');
+      }
+    }, 550);
+  }
+</script>
+</body>
+</html>
