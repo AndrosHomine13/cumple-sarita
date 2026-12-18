@@ -1800,7 +1800,7 @@
       svgPanX = dx;
       svgPanY = dy;
       applySvgTransform();
-    }
+    } //basemaps
 
     const targetRow = document.getElementById(`place-row-${index}`);
     if (targetRow) {
@@ -1851,9 +1851,8 @@
         scrollWheelZoom: false
       });
 
-      const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
+      const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
       }).addTo(leafletMap);
 
